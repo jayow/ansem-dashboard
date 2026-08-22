@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import "./globals.css";
-import { TOKEN, ANSEM_SENDER } from "@/lib/constants";
-import { addrUrl, tokenUrl } from "@/lib/explorer";
 import PriceTicker from "@/components/PriceTicker";
 
+const BULLPEN_REF = "https://app.bullpen.fi/claim?ref=jayowtrades-1";
+
 export const metadata: Metadata = {
-  title: "ANSEM Airdrop Tracker",
+  title: "ANSEM Airdrops · Checker & Stats",
   description:
-    "Who received Ansem's ANSEM airdrops, how much, when, and whether they held or sold.",
+    "Check any wallet's ANSEM launch airdrops and browse network-wide airdrop stats — read from the Solana chain.",
 };
 
 export default function RootLayout({
@@ -30,36 +30,27 @@ export default function RootLayout({
                 priority
               />
               <span className="text-sm tracking-tight">
-                <span className="font-semibold">ANSEM</span>
-                <span className="ml-2 text-neutral-500">
-                  · Airdrop Tracker by{" "}
-                  <span className="text-neutral-300">Hanyon Analytics</span>
+                <span className="font-semibold">ANSEM Airdrops</span>
+                <span className="ml-2 hidden text-neutral-500 sm:inline">
+                  · by <span className="text-neutral-300">Hanyon Analytics</span>
                 </span>
               </span>
             </Link>
-            <nav className="flex items-center gap-5 text-[11px] uppercase tracking-[0.15em]">
+            <nav className="flex items-center gap-4 text-[11px] uppercase tracking-[0.15em] sm:gap-5">
               <PriceTicker />
               <a
-                href={tokenUrl(TOKEN.mint)}
+                href={BULLPEN_REF}
                 target="_blank"
                 rel="noreferrer"
-                className="hidden text-neutral-400 hover:text-neutral-100 sm:inline"
+                className="rounded-md bg-[var(--gold)] px-3 py-1.5 font-semibold text-black transition hover:opacity-90"
               >
-                Token ↗
-              </a>
-              <a
-                href={addrUrl(ANSEM_SENDER)}
-                target="_blank"
-                rel="noreferrer"
-                className="hidden text-neutral-400 hover:text-neutral-100 md:inline"
-              >
-                Sender ↗
+                Trade $ANSEM ↗
               </a>
               <a
                 href="https://x.com/jayowtrades"
                 target="_blank"
                 rel="noreferrer"
-                className="text-[var(--gold)] hover:opacity-80"
+                className="hidden text-[var(--gold)] hover:opacity-80 sm:inline"
               >
                 @jayowtrades ↗
               </a>
@@ -68,8 +59,8 @@ export default function RootLayout({
         </header>
         <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">{children}</main>
         <footer className="mx-auto max-w-7xl px-5 py-10 text-center text-xs text-neutral-700 sm:px-8">
-          On-chain transfers and DEX trades · live price via Jupiter. Not
-          financial advice.
+          Read live from Solana · prices via Jupiter · airdrop allocations reconstructed on-chain.
+          Not financial advice.
         </footer>
       </body>
     </html>

@@ -1,234 +1,71 @@
-import { getPrice } from "@/lib/price";
-import { getEnriched } from "@/lib/recipients";
-import { computeKpis } from "@/lib/enrich";
-import { computeAnalytics } from "@/lib/analytics";
-import { fmtInt, fmtUsd, fmtToken } from "@/lib/format";
-import { TOKEN } from "@/lib/constants";
-import Donut from "@/components/Donut";
-import CohortBars from "@/components/CohortBars";
-import AboutNumbers from "@/components/AboutNumbers";
-import RecipientTable from "@/components/RecipientTable";
+import type { Metadata } from "next";
+import { getStats } from "@/lib/airdrop/stats";
+import { getCatalog } from "@/lib/airdrop/catalog";
+import { fmtUsd, fmtInt, fmtPct, fmtRelTime } from "@/lib/format";
+import WalletSearch from "@/components/airdrop/WalletSearch";
+import StatsTable from "@/components/airdrop/StatsTable";
 
-// No force-dynamic: the 60s revalidate in price.ts drives a shared price cache.
-export default async function Dashboard() {
-  const price = await getPrice();
-  const recipients = getEnriched(price.usdPrice);
-  const k = computeKpis(recipients, price.usdPrice);
-  const a = computeAnalytics(recipients);
-  const pct = (n: number) => (k.recipients ? Math.round((n / k.recipients) * 100) : 0);
+export const metadata: Metadata = {
+  title: "ANSEM Airdrops · Checker & Stats",
+  description:
+    "Check any wallet's ANSEM launch airdrops and browse network-wide airdrop stats — read straight from the Solana chain.",
+};
+
+export default async function Home() {
+  const [s, catalog] = await Promise.all([getStats(), getCatalog()]);
 
   return (
     <div className="space-y-10">
-      {/* Hero */}
-      <section>
-        <div className="text-[11px] uppercase tracking-[0.18em] text-neutral-500">
-          Total airdropped
-        </div>
-        <div className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-1">
-          <span className="display text-6xl leading-none sm:text-7xl">
-            {fmtUsd(k.totalAirdropUsd)}
-          </span>
-          <span className="display text-3xl leading-none text-[var(--gold)] sm:text-4xl">
-            {fmtToken(k.totalAirdropTokens)} {TOKEN.symbol}
-          </span>
+      {/* Airdrop checker */}
+      <section className="rounded-2xl border border-[var(--gold)]/25 bg-[var(--gold)]/[0.04] p-6 sm:p-7">
+        <h1 className="display text-2xl text-neutral-50 sm:text-3xl">Check your ANSEM airdrops</h1>
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-neutral-400">
+          Paste any Solana wallet to see what it&apos;s owed, already claimed, and can still claim
+          across every ansem.io launch — computed live from the chain, no login.
+        </p>
+        <div className="mt-4">
+          <WalletSearch />
         </div>
       </section>
 
-      {/* Donuts */}
-      <section className="grid gap-4 lg:grid-cols-3">
-        <Panel title="Hold vs sold">
-          <div className="flex items-center gap-6">
-            <Donut
-              size={150}
-              segments={a.statusSplit.map((s) => ({
-                label: s.label,
-                value: s.count,
-                color: s.color,
-              }))}
-              centerValue={fmtInt(k.recipients)}
-              centerLabel="WALLETS"
-            />
-            <Legend
-              items={a.statusSplit.map((s) => ({
-                label: s.label,
-                color: s.color,
-                value: `${s.count} · ${pct(s.count)}%`,
-              }))}
-            />
-          </div>
-          <Footnote>
-            <span className="text-[var(--gold)]">{pct(k.sold)}%</span> of wallets
-            sold on a DEX ({fmtUsd(k.soldUsd)})
-          </Footnote>
-        </Panel>
-
-        <Panel title="Bought before airdrop">
-          <div className="flex items-center gap-6">
-            <Donut
-              size={150}
-              segments={[
-                { label: "Bought before", value: a.bought, color: "#ededed" },
-                { label: "First time", value: a.notBought, color: "#6b6b6b" },
-              ]}
-              centerValue={`${pct(a.bought)}%`}
-              centerLabel="BOUGHT"
-            />
-            <Legend
-              items={[
-                {
-                  label: "Bought before airdrop",
-                  color: "#ededed",
-                  value: fmtInt(a.bought),
-                },
-                {
-                  label: "First-time receiver",
-                  color: "#6b6b6b",
-                  value: fmtInt(a.notBought),
-                },
-              ]}
-            />
-          </div>
-          <Footnote>
-            Buys of {TOKEN.symbol} made before being airdropped ·{" "}
-            <span className="text-[var(--gold)]">{fmtUsd(k.boughtBeforeUsd)}</span>{" "}
-            total
-          </Footnote>
-        </Panel>
-
-        <Panel title="Pump.fun activity">
-          <div className="flex items-center gap-6">
-            <Donut
-              size={150}
-              segments={[
-                { label: "Interacted", value: a.pumpInteracted, color: "#ededed" },
-                { label: "None", value: a.pumpNone, color: "#6b6b6b" },
-              ]}
-              centerValue={`${pct(a.pumpInteracted)}%`}
-              centerLabel="TRADED PUMP"
-            />
-            <Legend
-              items={[
-                {
-                  label: "Interacted with pump.fun",
-                  color: "#ededed",
-                  value: fmtInt(a.pumpInteracted),
-                },
-                {
-                  label: "No pump.fun activity",
-                  color: "#6b6b6b",
-                  value: fmtInt(a.pumpNone),
-                },
-              ]}
-            />
-          </div>
-          <Footnote>
-            Recipients who have traded other pump.fun tokens on a DEX
-          </Footnote>
-        </Panel>
-      </section>
-
-      {/* Cohorts */}
-      <section className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Airdrop size cohorts">
-          <CohortBars cohorts={a.cohorts} />
-          <CohortLegend items={a.statusSplit} />
-        </Panel>
-        <Panel title="Wallet age cohorts">
-          <CohortBars cohorts={a.ageCohorts} />
-          <CohortLegend items={a.statusSplit} />
-        </Panel>
-      </section>
-
-      {/* Table */}
-      <RecipientTable rows={recipients} />
-
-      {/* CTA */}
-      <a
-        href="https://x.com/jayowtrades"
-        target="_blank"
-        rel="noreferrer"
-        className="block w-full rounded-xl bg-[var(--gold)] py-4 text-center font-semibold text-black transition hover:opacity-90"
-      >
-        Follow @jayowtrades to support
-      </a>
-
-      <AboutNumbers />
-    </div>
-  );
-}
-
-function CohortLegend({
-  items,
-}: {
-  items: { label: string; color: string }[];
-}) {
-  return (
-    <div className="mt-5 border-t border-[var(--hair)] pt-4">
-      <Legend
-        row
-        items={items.map((s) => ({ label: s.label, color: s.color, value: "" }))}
-      />
-    </div>
-  );
-}
-
-function Panel({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-xl border border-[var(--hair)] bg-[var(--panel)]/40 p-5">
-      <div className="mb-5 text-[11px] uppercase tracking-[0.18em] text-neutral-500">
-        {title}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function Footnote({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="mt-4 border-t border-[var(--hair)] pt-3 text-xs text-neutral-400">
-      {children}
-    </div>
-  );
-}
-
-function Legend({
-  items,
-  row = false,
-}: {
-  items: { label: string; color: string; value: string }[];
-  row?: boolean;
-}) {
-  return (
-    <div className={row ? "flex flex-wrap gap-x-5 gap-y-2" : "flex-1 space-y-2"}>
-      {items.map((it) => (
-        <div
-          key={it.label}
-          className={
-            row
-              ? "flex items-center gap-2"
-              : "flex items-center justify-between gap-3"
-          }
-        >
-          <span className="flex items-center gap-2">
-            <span
-              className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
-              style={{ background: it.color }}
-            />
-            <span className="text-xs text-neutral-400">{it.label}</span>
+      {/* Global stats */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="display text-2xl text-neutral-50 sm:text-3xl">Airdrop stats</h2>
+          <span className="text-xs text-neutral-500">
+            {fmtInt(s.coins)} launches · {fmtInt(s.openCoins)} claimable
+            {catalog.generatedAt && <> · indexed {fmtRelTime(catalog.generatedAt)}</>}
           </span>
-          {it.value && (
-            <span className="text-xs tabular-nums text-neutral-300">
-              {it.value}
-            </span>
-          )}
         </div>
-      ))}
+
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Tile label="Airdropped" value={fmtUsd(s.airdroppedUsd)} sub={`across ${fmtInt(s.coins)} launches`} />
+          <Tile label="Claimed" value={fmtUsd(s.claimedUsd)} sub={`${fmtPct(s.pctClaimedUsd)} of value · ${fmtInt(s.totalClaims)} claims`} accent="gold" />
+          <Tile label="Unclaimed" value={fmtUsd(s.unclaimedUsd)} sub={`${fmtPct(1 - s.pctClaimedUsd)} still out`} />
+          <Tile label="Eligible wallets" value={`~${fmtInt(s.maxHolders)}`} sub="Holders in a typical snapshot" />
+        </div>
+
+        <div className="space-y-2 pt-2">
+          <h3 className="text-sm font-semibold tracking-tight text-neutral-200">Per token</h3>
+          <StatsTable rows={s.rows} />
+        </div>
+
+        <p className="text-xs leading-relaxed text-neutral-600">
+          Reserve, claimed amount, and eligible count come from each distributor on-chain; prices
+          from Jupiter; claimer counts from ansem&apos;s field. Unclaimed = reserve − claimed.
+          &quot;% claimed&quot; is by token amount and only shown once a coin&apos;s claims open.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function Tile({ label, value, sub, accent = "default" }: { label: string; value: string; sub?: string; accent?: "default" | "gold" }) {
+  return (
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4">
+      <div className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</div>
+      <div className={`mono mt-1 text-2xl font-semibold tabular-nums ${accent === "gold" ? "text-[var(--gold)]" : "text-neutral-100"}`}>{value}</div>
+      {sub && <div className="mt-0.5 text-xs text-neutral-500">{sub}</div>}
     </div>
   );
 }
