@@ -20,7 +20,7 @@ export default async function AirdropWalletPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3">
-        <Link href="/" className="text-sm text-neutral-500 hover:text-neutral-300">
+        <Link href="/" className="text-sm text-[var(--muted-2)] hover:text-[var(--muted)]">
           ← Checker &amp; stats
         </Link>
         <WalletSearch initial={wallet} />
@@ -28,16 +28,16 @@ export default async function AirdropWalletPage({
 
       {!res.valid ? (
         <Panel>
-          <p className="text-sm text-neutral-400">
-            <span className="mono break-all text-neutral-200">{wallet}</span> is not a valid
+          <p className="text-sm text-[var(--muted)]">
+            <span className="mono break-all text-white">{wallet}</span> is not a valid
             Solana address.
           </p>
         </Panel>
       ) : !res.rpcOk ? (
         <Panel>
-          <p className="text-sm text-neutral-400">
+          <p className="text-sm text-[var(--muted)]">
             Could not reach a Solana RPC to read this wallet. Set{" "}
-            <code className="text-neutral-300">HELIUS_API_KEY</code> for a reliable endpoint and
+            <code className="text-[var(--muted)]">HELIUS_API_KEY</code> for a reliable endpoint and
             try again.
           </p>
         </Panel>
@@ -47,7 +47,7 @@ export default async function AirdropWalletPage({
           <Panel>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-xs uppercase tracking-wide text-neutral-500">Wallet</div>
+                <div className="label">Wallet</div>
                 <a
                   href={addrUrl(wallet)}
                   target="_blank"
@@ -58,10 +58,10 @@ export default async function AirdropWalletPage({
                 </a>
               </div>
               <div className="text-right">
-                <div className="text-xs uppercase tracking-wide text-neutral-500">
+                <div className="label">
                   $ANSEM held now
                 </div>
-                <div className="mono mt-0.5 text-lg font-semibold tabular-nums text-neutral-100">
+                <div className="num mt-1 text-xl font-semibold text-white">
                   {fmtToken(res.ansemNow)}
                 </div>
               </div>
@@ -70,7 +70,7 @@ export default async function AirdropWalletPage({
 
           {!res.hasAnsemAccount && res.summary.claimed === 0 ? (
             <Panel>
-              <p className="text-sm text-neutral-400">
+              <p className="text-sm text-[var(--muted)]">
                 This wallet has never held $ANSEM, so it was not in any launch snapshot and has no
                 airdrop allocations.
               </p>
@@ -78,14 +78,14 @@ export default async function AirdropWalletPage({
           ) : (
             <>
               {/* Headline: total claimable value */}
-              <div className="rounded-xl border border-[var(--gold)]/25 bg-[var(--gold)]/[0.04] p-5">
-                <div className="text-xs uppercase tracking-wide text-neutral-400">
+              <div className="card-accent p-6">
+                <div className="label">
                   Claimable right now
                 </div>
-                <div className="mono mt-1 text-3xl font-bold tabular-nums text-[var(--gold)]">
+                <div className="num mt-2 text-[2.4rem] font-semibold leading-none text-[var(--gold)]">
                   {fmtUsd(res.summary.claimableUsd)}
                 </div>
-                <div className="mt-1 text-sm text-neutral-400">
+                <div className="mt-1 text-sm text-[var(--muted)]">
                   across {fmtInt(res.summary.claimable)} airdrop
                   {res.summary.claimable === 1 ? "" : "s"}
                   {res.summary.pending > 0 && (
@@ -125,11 +125,11 @@ export default async function AirdropWalletPage({
 
               <AllocationTable rows={res.rows} />
 
-              <p className="text-xs leading-relaxed text-neutral-600">
-                Read live from Solana — the merkle distributor program and this wallet&apos;s
+              <p className="text-xs leading-relaxed text-[var(--muted-2)]">
+                Read live from Solana: the merkle distributor program and this wallet&apos;s
                 $ANSEM balance at each launch&apos;s snapshot. Nothing here touches ansem.io.
                 Amounts on claimable/claimed drops are exact (calibrated against on-chain claims);
-                rows marked <span className="text-neutral-500">~est</span> are pending launches
+                rows marked <span className="text-[var(--muted-2)]">~est</span> are pending launches
                 estimated pro-rata and firm up once their claims open.
                 {res.timelineTruncated &&
                   " This wallet has a long $ANSEM history; only its most recent transactions were read, so very old snapshots may be approximate."}
@@ -144,7 +144,7 @@ export default async function AirdropWalletPage({
 
 function Panel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-5">{children}</div>
+    <div className="card p-6">{children}</div>
   );
 }
 
@@ -160,16 +160,16 @@ function Tile({
   accent?: "default" | "gold";
 }) {
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4">
-      <div className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</div>
+    <div className="card p-5">
+      <div className="label">{label}</div>
       <div
-        className={`mono mt-1 text-2xl font-semibold tabular-nums ${
-          accent === "gold" ? "text-[var(--gold)]" : "text-neutral-100"
+        className={`num mt-2 text-[1.7rem] font-semibold leading-none ${
+          accent === "gold" ? "text-[var(--gold)]" : "text-white"
         }`}
       >
         {value}
       </div>
-      {sub && <div className="mt-0.5 text-xs text-neutral-500">{sub}</div>}
+      {sub && <div className="mt-0.5 text-xs text-[var(--muted-2)]">{sub}</div>}
     </div>
   );
 }

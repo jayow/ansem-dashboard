@@ -41,10 +41,10 @@ export type Catalog = {
 const FILE = path.join(process.cwd(), "src", "data", "airdrops.json");
 
 // Catalog source, in order of preference:
-//   1. CATALOG_URL  — the refresh worker (e.g. Railway) serving live JSON. Used
+//   1. CATALOG_URL  - the refresh worker (e.g. Railway) serving live JSON. Used
 //      in hosted/serverless deploys (Vercel) where the worker runs elsewhere.
-//   2. local file   — the indexer's output on disk, for local dev.
-//   3. bundled seed — the copy committed at build time, as a last resort.
+//   2. local file   - the indexer's output on disk, for local dev.
+//   3. bundled seed - the copy committed at build time, as a last resort.
 // Cached ~2 min so scheduled refreshes go live without a redeploy.
 export const getCatalog = unstable_cache(
   async (): Promise<Catalog> => {

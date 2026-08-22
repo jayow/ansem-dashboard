@@ -31,7 +31,7 @@ export default function PriceTicker() {
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--gold)] opacity-60" />
         <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--gold)]" />
       </span>
-      <span className="mono text-xs font-semibold text-[var(--gold)]">
+      <span className="num text-xs font-semibold text-[var(--gold)]">
         {price === null ? "…" : fmtUsdPrecise(price)}
       </span>
     </span>

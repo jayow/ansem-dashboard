@@ -2,44 +2,110 @@
 
 :root {
   color-scheme: dark;
-  --bg: #0a0a0a;
-  --panel: #0f0f0f;
-  --border: #1c1c1c;
-  --hair: #181818;
-  --gold: #f5c24b;
-  --muted: #8a8a8a;
+  --bg: #060608;
+  --panel: #141418;
+  --panel-2: #1c1c22;
+  --elev: #202027;
+  /* Hairlines are faint light strokes, not dark boxes. */
+  --hair: rgba(255, 255, 255, 0.055);
+  --border: rgba(255, 255, 255, 0.08);
+  --gold: #f6c757;
+  --text: #f5f5f7;
+  --muted: #a0a0a8;
+  --muted-2: #6a6a73;
 }
 
 html,
 body {
   background: var(--bg);
-  color: #fafafa;
-  /* Same default system stack the Solstice S2 calculator uses: renders as
-     San Francisco on macOS, Segoe UI on Windows, Roboto on Android. */
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  color: var(--text);
+  font-family: var(--font-sans), ui-sans-serif, -apple-system, BlinkMacSystemFont,
+    "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  letter-spacing: -0.006em;
+}
+
+/* Faint top-lit backdrop for depth. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 60% at 50% -10%, rgba(246, 199, 87, 0.05), transparent 60%);
+  pointer-events: none;
 }
 
 ::selection {
-  background: rgba(245, 194, 75, 0.25);
+  background: rgba(246, 199, 87, 0.25);
 }
 
 .display {
-  letter-spacing: -0.035em;
-  font-weight: 700;
+  letter-spacing: -0.024em;
+  font-weight: 650;
+}
+
+/* Elevated card: no hard border, just layered light + soft shadow. */
+.card {
+  background: var(--panel);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 18px 40px -24px rgba(0, 0, 0, 0.8);
+}
+
+/* Accent card: subtle gold wash for the primary call-to-action blocks. */
+.card-accent {
+  background: linear-gradient(180deg, rgba(246, 199, 87, 0.09), rgba(246, 199, 87, 0.025));
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 rgba(246, 199, 87, 0.16),
+    0 18px 44px -26px rgba(0, 0, 0, 0.85);
+}
+
+/* Secondary label: quiet, sentence-case, medium. */
+.label {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Small status/tier chip. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Uniform tabular numbers everywhere. */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "ss01" 1, "cv05" 1;
+  letter-spacing: -0.01em;
 }
 
 .mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
 }
 
 ::-webkit-scrollbar {
-  height: 8px;
-  width: 8px;
+  height: 9px;
+  width: 9px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2a2a;
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.16);
 }

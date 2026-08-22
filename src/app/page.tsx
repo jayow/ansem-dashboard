@@ -8,49 +8,49 @@ import StatsTable from "@/components/airdrop/StatsTable";
 export const metadata: Metadata = {
   title: "ANSEM Airdrops · Checker & Stats",
   description:
-    "Check any wallet's ANSEM launch airdrops and browse network-wide airdrop stats — read straight from the Solana chain.",
+    "Check any wallet's ANSEM launch airdrops and browse network-wide airdrop stats, read straight from the Solana chain.",
 };
 
 export default async function Home() {
   const [s, catalog] = await Promise.all([getStats(), getCatalog()]);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       {/* Airdrop checker */}
-      <section className="rounded-2xl border border-[var(--gold)]/25 bg-[var(--gold)]/[0.04] p-6 sm:p-7">
-        <h1 className="display text-2xl text-neutral-50 sm:text-3xl">Check your ANSEM airdrops</h1>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-neutral-400">
+      <section className="card-accent p-7 sm:p-9">
+        <h1 className="display text-3xl text-white sm:text-[2.5rem]">Check your ANSEM airdrops</h1>
+        <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-[var(--muted)]">
           Paste any Solana wallet to see what it&apos;s owed, already claimed, and can still claim
-          across every ansem.io launch — computed live from the chain, no login.
+          across every ansem.io launch. Computed live from the chain, no login.
         </p>
-        <div className="mt-4">
+        <div className="mt-5">
           <WalletSearch />
         </div>
       </section>
 
       {/* Global stats */}
-      <section className="space-y-4">
+      <section className="space-y-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="display text-2xl text-neutral-50 sm:text-3xl">Airdrop stats</h2>
-          <span className="text-xs text-neutral-500">
+          <h2 className="display text-2xl text-white sm:text-3xl">Airdrop stats</h2>
+          <span className="text-[13px] text-[var(--muted-2)]">
             {fmtInt(s.coins)} launches · {fmtInt(s.openCoins)} claimable
             {catalog.generatedAt && <> · indexed {fmtRelTime(catalog.generatedAt)}</>}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Tile label="Airdropped" value={fmtUsd(s.airdroppedUsd)} sub={`across ${fmtInt(s.coins)} launches`} />
           <Tile label="Claimed" value={fmtUsd(s.claimedUsd)} sub={`${fmtPct(s.pctClaimedUsd)} of value · ${fmtInt(s.totalClaims)} claims`} accent="gold" />
           <Tile label="Unclaimed" value={fmtUsd(s.unclaimedUsd)} sub={`${fmtPct(1 - s.pctClaimedUsd)} still out`} />
           <Tile label="Eligible wallets" value={`~${fmtInt(s.maxHolders)}`} sub="Holders in a typical snapshot" />
         </div>
 
-        <div className="space-y-2 pt-2">
-          <h3 className="text-sm font-semibold tracking-tight text-neutral-200">Per token</h3>
+        <div className="space-y-3 pt-3">
+          <h3 className="text-[15px] font-semibold tracking-tight text-white">Per token</h3>
           <StatsTable rows={s.rows} />
         </div>
 
-        <p className="text-xs leading-relaxed text-neutral-600">
+        <p className="max-w-3xl text-[13px] leading-relaxed text-[var(--muted-2)]">
           Reserve, claimed amount, and eligible count come from each distributor on-chain; prices
           from Jupiter; claimer counts from ansem&apos;s field. Unclaimed = reserve − claimed.
           &quot;% claimed&quot; is by token amount and only shown once a coin&apos;s claims open.
@@ -62,10 +62,10 @@ export default async function Home() {
 
 function Tile({ label, value, sub, accent = "default" }: { label: string; value: string; sub?: string; accent?: "default" | "gold" }) {
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4">
-      <div className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</div>
-      <div className={`mono mt-1 text-2xl font-semibold tabular-nums ${accent === "gold" ? "text-[var(--gold)]" : "text-neutral-100"}`}>{value}</div>
-      {sub && <div className="mt-0.5 text-xs text-neutral-500">{sub}</div>}
+    <div className="card p-5">
+      <div className="label">{label}</div>
+      <div className={`num mt-2 text-[1.7rem] font-semibold leading-none ${accent === "gold" ? "text-[var(--gold)]" : "text-white"}`}>{value}</div>
+      {sub && <div className="mt-2 text-[13px] text-[var(--muted-2)]">{sub}</div>}
     </div>
   );
 }

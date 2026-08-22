@@ -17,19 +17,19 @@ export default function WalletSearch({ initial = "" }: { initial?: string }) {
   };
 
   return (
-    <form onSubmit={go} className="flex flex-col gap-2 sm:flex-row">
+    <form onSubmit={go} className="flex flex-col gap-2.5 sm:flex-row">
       <input
         value={value}
         onChange={(e) => setValue(e.target.value)}
         spellCheck={false}
         autoComplete="off"
         placeholder="Paste a Solana wallet address"
-        className="mono w-full flex-1 rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3.5 py-2.5 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-[var(--gold)]/50 focus:outline-none"
+        className="mono w-full flex-1 rounded-2xl bg-black/25 px-4 py-3 text-sm text-white ring-1 ring-inset ring-[var(--border)] transition placeholder:text-[var(--muted-2)] focus:outline-none focus:ring-2 focus:ring-[var(--gold)]/50"
       />
       <button
         type="submit"
         disabled={busy}
-        className="rounded-lg bg-[var(--gold)] px-5 py-2.5 text-sm font-semibold text-black transition hover:opacity-90 disabled:opacity-50"
+        className="rounded-2xl bg-[var(--gold)] px-6 py-3 text-sm font-semibold text-black shadow-[0_6px_20px_-8px_rgba(246,199,87,0.6)] transition hover:brightness-105 active:scale-[0.99] disabled:opacity-50"
       >
         {busy ? "Checking…" : "Check airdrops"}
       </button>

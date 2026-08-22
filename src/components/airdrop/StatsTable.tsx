@@ -9,10 +9,13 @@ import type { CoinStat } from "@/lib/airdrop/stats";
 
 type SortKey = "unclaimedUsd" | "reserveUsd" | "claimedUsd" | "pctClaimed" | "claimers";
 
+const PAGE = 25;
+
 export default function StatsTable({ rows }: { rows: CoinStat[] }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("unclaimedUsd");
   const [openOnly, setOpenOnly] = useState(false);
+  const [page, setPage] = useState(0);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -30,10 +33,15 @@ export default function StatsTable({ rows }: { rows: CoinStat[] }) {
     return [...r].sort((a, b) => key(b) - key(a));
   }, [rows, query, sort, openOnly]);
 
+  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE));
+  const clamped = Math.min(page, pageCount - 1);
+  const start = clamped * PAGE;
+  const pageRows = shown.slice(start, start + PAGE);
+
   const th = (key: SortKey, label: string) => (
     <button
-      onClick={() => setSort(key)}
-      className={`tabular-nums transition ${sort === key ? "text-neutral-100" : "text-neutral-500 hover:text-neutral-300"}`}
+      onClick={() => { setSort(key); setPage(0); }}
+      className={`num transition ${sort === key ? "text-white" : "text-[var(--muted-2)] hover:text-[var(--muted)]"}`}
     >
       {label}
       {sort === key ? " ↓" : ""}
@@ -45,37 +53,39 @@ export default function StatsTable({ rows }: { rows: CoinStat[] }) {
       <div className="flex flex-wrap items-center gap-2">
         <input
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => { setQuery(e.target.value); setPage(0); }}
           spellCheck={false}
           placeholder="Search a coin…"
-          className="min-w-[220px] flex-1 rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm text-neutral-200 placeholder:text-neutral-600 focus:border-[var(--gold)]/40 focus:outline-none"
+          className="min-w-[220px] flex-1 rounded-xl bg-[var(--panel-2)] px-5 py-3.5 text-sm text-[var(--text)] ring-1 ring-inset ring-[var(--border)] transition placeholder:text-[var(--muted-2)] focus:outline-none focus:ring-2 focus:ring-[var(--gold)]/45"
         />
         <button
-          onClick={() => setOpenOnly((v) => !v)}
-          className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
-            openOnly ? "bg-[var(--gold)]/15 text-[var(--gold)]" : "bg-[var(--panel)] text-neutral-400 hover:text-neutral-200"
+          onClick={() => { setOpenOnly((v) => !v); setPage(0); }}
+          className={`rounded-full px-3.5 py-2 text-[13px] font-medium transition ${
+            openOnly
+              ? "bg-[var(--gold)]/15 text-[var(--gold)] ring-1 ring-[var(--gold)]/30"
+              : "bg-[var(--panel-2)] text-[var(--muted)] ring-1 ring-inset ring-[var(--border)] hover:text-white"
           }`}
         >
           Claims open only
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+      <div className="card overflow-x-auto">
         <table className="w-full min-w-[820px] text-sm">
           <thead>
-            <tr className="border-b border-[var(--border)] text-left text-[11px] uppercase tracking-wide text-neutral-500">
-              <th className="px-4 py-2.5 font-medium">Coin</th>
-              <th className="px-4 py-2.5 text-right font-medium">{th("reserveUsd", "Airdropped")}</th>
-              <th className="px-4 py-2.5 text-right font-medium">{th("claimedUsd", "Claimed")}</th>
-              <th className="px-4 py-2.5 text-right font-medium">{th("unclaimedUsd", "Unclaimed")}</th>
-              <th className="px-4 py-2.5 text-right font-medium">{th("pctClaimed", "% claimed")}</th>
-              <th className="px-4 py-2.5 text-right font-medium">{th("claimers", "Claimers")}</th>
+            <tr className="border-b border-[var(--hair)] text-left text-[12px] font-medium text-[var(--muted-2)]">
+              <th className="px-5 py-3.5 font-medium">Coin</th>
+              <th className="px-5 py-3.5 text-right font-medium">{th("reserveUsd", "Airdropped")}</th>
+              <th className="px-5 py-3.5 text-right font-medium">{th("claimedUsd", "Claimed")}</th>
+              <th className="px-5 py-3.5 text-right font-medium">{th("unclaimedUsd", "Unclaimed")}</th>
+              <th className="px-5 py-3.5 text-right font-medium">{th("pctClaimed", "% claimed")}</th>
+              <th className="px-5 py-3.5 text-right font-medium">{th("claimers", "Claimers")}</th>
             </tr>
           </thead>
           <tbody>
-            {shown.slice(0, 400).map((r) => (
-              <tr key={r.entry.mint} className="border-b border-[var(--hair)] last:border-0 hover:bg-white/[0.015]">
-                <td className="px-4 py-2.5">
+            {pageRows.map((r) => (
+              <tr key={r.entry.mint} className="border-b border-[var(--hair)] last:border-0 hover:bg-white/[0.025]">
+                <td className="px-5 py-3.5">
                   <a href={tokenUrl(r.entry.mint)} target="_blank" rel="noreferrer" className="flex items-center gap-2.5 hover:opacity-80">
                     {r.entry.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -84,41 +94,64 @@ export default function StatsTable({ rows }: { rows: CoinStat[] }) {
                       <span className="h-[22px] w-[22px] flex-none rounded-full bg-neutral-800" />
                     )}
                     <span className="min-w-0">
-                      <span className="block font-medium text-neutral-100">
+                      <span className="block font-medium text-white">
                         ${r.entry.ticker ?? shortAddr(r.entry.mint)}
                         <TierBadge tier={r.entry.tier} />
-                        {r.entry.claimsOpen && <span className="ml-1.5 text-[10px] uppercase text-[var(--gold)]">open</span>}
+                        {r.entry.claimsOpen && <span className="chip ml-1.5 bg-[var(--gold)]/12 text-[var(--gold)]">open</span>}
                       </span>
-                      <span className="block truncate text-xs text-neutral-500">{r.entry.name ?? ""}</span>
+                      <span className="block truncate text-xs text-[var(--muted-2)]">{r.entry.name ?? ""}</span>
                     </span>
                   </a>
                 </td>
-                <td className="px-4 py-2.5 text-right tabular-nums">
-                  <span className="block text-neutral-200">{r.reserveUsd ? fmtUsd(r.reserveUsd) : "-"}</span>
-                  <span className="block text-xs text-neutral-600">{fmtToken(r.reserve)}</span>
+                <td className="px-5 py-3.5 text-right num">
+                  <span className="block text-white">{r.reserveUsd ? fmtUsd(r.reserveUsd) : "-"}</span>
+                  <span className="block text-xs text-[var(--muted-2)]">{fmtToken(r.reserve)}</span>
                 </td>
-                <td className="px-4 py-2.5 text-right tabular-nums">
-                  <span className="block text-neutral-200">{r.claimedUsd ? fmtUsd(r.claimedUsd) : "-"}</span>
-                  <span className="block text-xs text-neutral-600">{fmtToken(r.claimed)}</span>
+                <td className="px-5 py-3.5 text-right num">
+                  <span className="block text-white">{r.claimedUsd ? fmtUsd(r.claimedUsd) : "-"}</span>
+                  <span className="block text-xs text-[var(--muted-2)]">{fmtToken(r.claimed)}</span>
                 </td>
-                <td className="px-4 py-2.5 text-right tabular-nums">
-                  <span className="block text-neutral-200">{r.unclaimedUsd ? fmtUsd(r.unclaimedUsd) : "-"}</span>
-                  <span className="block text-xs text-neutral-600">{fmtToken(r.unclaimed)}</span>
+                <td className="px-5 py-3.5 text-right num">
+                  <span className="block text-white">{r.unclaimedUsd ? fmtUsd(r.unclaimedUsd) : "-"}</span>
+                  <span className="block text-xs text-[var(--muted-2)]">{fmtToken(r.unclaimed)}</span>
                 </td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-neutral-300">
-                  {r.entry.claimsOpen ? fmtPct(r.pctClaimed) : <span className="text-neutral-600">—</span>}
+                <td className="px-5 py-3.5 text-right num text-[var(--muted)]">
+                  {r.entry.claimsOpen ? fmtPct(r.pctClaimed) : <span className="text-[var(--muted-2)]">-</span>}
                 </td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-neutral-300">
-                  {r.entry.claimedCount ? fmtInt(r.entry.claimedCount) : <span className="text-neutral-600">0</span>}
-                  <span className="block text-xs text-neutral-600">of {fmtInt(r.entry.numLeaves)}</span>
+                <td className="px-5 py-3.5 text-right num text-[var(--muted)]">
+                  {r.entry.claimedCount ? fmtInt(r.entry.claimedCount) : <span className="text-[var(--muted-2)]">0</span>}
+                  <span className="block text-xs text-[var(--muted-2)]">of {fmtInt(r.entry.numLeaves)}</span>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {shown.length > 400 && (
-        <p className="text-center text-xs text-neutral-600">Showing top 400 of {fmtInt(shown.length)} — search to narrow.</p>
+      {shown.length > 0 && (
+        <div className="flex items-center justify-between gap-3 pt-1 text-xs text-[var(--muted-2)]">
+          <span className="num">
+            {fmtInt(start + 1)}–{fmtInt(Math.min(start + PAGE, shown.length))} of {fmtInt(shown.length)}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              disabled={clamped === 0}
+              className="rounded-lg bg-[var(--panel-2)] px-3.5 py-1.5 ring-1 ring-inset ring-[var(--border)] transition enabled:hover:text-white disabled:opacity-35"
+            >
+              ← Prev
+            </button>
+            <span className="num px-1.5 tabular-nums">
+              {clamped + 1} / {pageCount}
+            </span>
+            <button
+              onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+              disabled={clamped >= pageCount - 1}
+              className="rounded-lg bg-[var(--panel-2)] px-3.5 py-1.5 ring-1 ring-inset ring-[var(--border)] transition enabled:hover:text-white disabled:opacity-35"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

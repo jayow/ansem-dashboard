@@ -9,7 +9,7 @@ export default function TierBadge({ tier }: { tier: "gold" | "diamond" | null })
   return (
     <span
       title={`${tier === "diamond" ? "Diamond" : "Gold"} tier launch (burned $ANSEM)`}
-      className={`ml-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-px text-[10px] font-semibold uppercase ${cls}`}
+      className={`chip ml-1.5 uppercase ${cls}`}
     >
       ◆ {tier}
     </span>
